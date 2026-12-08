@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Poll or Quiz</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f9;
+            color: #222222;
+            margin: 0;
+            padding: 20px 12px;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            padding: 20px 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e1e4e8;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 9px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .form-group {
+            margin-bottom: 13px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+        button, .btn {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background-color: #2b6cb0; color: #ffffff; }
+        .btn-secondary { background-color: #e5e7eb; color: #1f2937; border-color: #d1d5db; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Insert New Poll / Quiz</h1>
+        <a th:href="@{/}" class="btn btn-secondary">&larr; Back</a>
+    </div>
+
+    <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/create}" method="post">
+        <div class="form-group">
+            <label for="question">Question *</label>
+            <input type="text" id="question" name="question" placeholder="Enter your poll or quiz question" required />
+        </div>
+
+        <div class="form-group">
+            <label for="createdBy">Created By</label>
+            <input type="text" id="createdBy" name="createdBy" placeholder="e.g. Group 4" />
+        </div>
+
+        <div class="form-group">
+            <label for="quiz">Type</label>
+            <select id="quiz" name="quiz">
+                <option value="false">Opinion Poll</option>
+                <option value="true">Quiz Question</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="option1">Option 1 *</label>
+            <input type="text" id="option1" name="option1" required />
+        </div>
+
+        <div class="form-group">
+            <label for="option2">Option 2 *</label>
+            <input type="text" id="option2" name="option2" required />
+        </div>
+
+        <div class="form-group">
+            <label for="option3">Option 3 (Optional)</label>
+            <input type="text" id="option3" name="option3" />
+        </div>
+
+        <div class="form-group">
+            <label for="option4">Option 4 (Optional)</label>
+            <input type="text" id="option4" name="option4" />
+        </div>
+
+        <div class="form-group">
+            <label for="correctSlot">Correct Option (Only for Quiz Question)</label>
+            <select id="correctSlot" name="correctSlot">
+                <option value="1">Option 1</option>
+                <option value="2">Option 2</option>
+                <option value="3">Option 3</option>
+                <option value="4">Option 4</option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn-primary">Save Poll</button>
+            <a th:href="@{/}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

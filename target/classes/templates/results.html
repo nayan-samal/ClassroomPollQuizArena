@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Poll Results - Classroom Poll Arena</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f9;
+            color: #222222;
+            margin: 0;
+            padding: 20px 12px;
+        }
+        .container {
+            max-width: 740px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            padding: 20px 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e1e4e8;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            color: #1f2937;
+        }
+        .alert-success {
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 9px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .alert-warn {
+            background-color: #fef3c7;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 9px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .question-title {
+            font-size: 18px;
+            margin: 6px 0;
+        }
+        .meta {
+            font-size: 13px;
+            color: #4b5563;
+            margin-bottom: 16px;
+        }
+        .result-row {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            background-color: #fafafa;
+        }
+        .result-row.correct-row {
+            border-color: #2f855a;
+            background-color: #f0fdf4;
+        }
+        .row-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .bar-bg {
+            width: 100%;
+            height: 15px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background-color: #2b6cb0;
+        }
+        .bar-fill.correct-fill {
+            background-color: #2f855a;
+        }
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            font-size: 13px;
+            padding: 7px 13px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            border: 1px solid transparent;
+        }
+        .btn-primary { background-color: #2b6cb0; color: #ffffff; }
+        .btn-secondary { background-color: #e5e7eb; color: #1f2937; border-color: #d1d5db; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Live Poll Results</h1>
+        <a th:href="@{/(pollId=${poll.id})}" class="btn btn-secondary">&larr; Back to Home</a>
+    </div>
+
+    <div th:if="${votedOptionText != null}">
+        <div th:if="${poll.quiz and votedCorrect}" class="alert-success">
+            Correct Answer! You voted for "<strong th:text="${votedOptionText}">Option</strong>".
+        </div>
+        <div th:if="${poll.quiz and !votedCorrect}" class="alert-warn">
+            You voted for "<strong th:text="${votedOptionText}">Option</strong>". The correct answer is highlighted in green below.
+        </div>
+        <div th:if="${!poll.quiz}" class="alert-success">
+            Vote saved in MySQL for "<strong th:text="${votedOptionText}">Option</strong>"!
+        </div>
+    </div>
+
+    <h2 class="question-title" th:text="${poll.question}">Question</h2>
+    <div class="meta">
+        Total Votes: <strong th:text="${poll.totalVotes}">0</strong>
+        &bull; Status: <strong th:text="${poll.open} ? 'Open' : 'Closed'">Open</strong>
+    </div>
+
+    <div th:each="opt : ${poll.options}"
+         th:classappend="${poll.quiz and opt.correct} ? 'result-row correct-row' : 'result-row'">
+        <div class="row-top">
+            <div>
+                <strong th:text="${opt.text}">Option</strong>
+                <span th:if="${poll.quiz and opt.correct}" style="color:#166534; font-weight:bold; font-size:12px;"> [Correct]</span>
+                <span th:if="${votedOptionId != null and votedOptionId == opt.id}" style="color:#1d4ed8; font-weight:bold; font-size:12px;"> (Your Vote)</span>
+            </div>
+            <div>
+                <span th:text="${opt.votes} + ' votes'">0 votes</span>
+                (<strong th:text="${poll.getPercentage(opt)} + '%'">0.0%</strong>)
+            </div>
+        </div>
+        <div class="bar-bg">
+            <div th:classappend="${poll.quiz and opt.correct} ? 'bar-fill correct-fill' : 'bar-fill'"
+                 th:style="'width:' + ${poll.getPercentage(opt)} + '%'"></div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a th:href="@{/results/{id}(id=${poll.id})}" class="btn btn-primary">Refresh Results</a>
+        <a th:href="@{/(pollId=${poll.id})}" class="btn btn-secondary">Back to Voting</a>
+    </div>
+</div>
+</body>
+</html>
